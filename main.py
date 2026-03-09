@@ -54,7 +54,10 @@ def ztteam_scan_jobs(input_dir: str) -> list:
 def ztteam_process_job(job: dict, model, output_dir: str, temp_dir: str) -> dict:
     name        = job["name"]
     output_path = os.path.join(output_dir, f"{name}.mp4")
-
+    if os.path.exists(output_path):
+        size_mb = os.path.getsize(output_path) / 1024 / 1024
+        print(f"[ZTTeam] Skip '{name}': da ton tai ({size_mb:.1f} MB)")
+        return {"name": name, "success": True, "output": output_path, "size_mb": size_mb, "skipped": True}
     try:
         words = ztteam_transcribe(model, job["audio"])
         if not words:
@@ -122,7 +125,9 @@ def ztteam_run(input_dir: str, output_dir: str, temp_dir: str, max_workers: int)
     print("📊 KẾT QUẢ")
     print("─────────────────────────────────")
     for r in sorted(results, key=lambda x: x["name"]):
-        if r["success"]:
+        if r.get("skipped"):
+            print(f"  ⏭️  {r['name']}.mp4  (skipped)")
+        elif r["success"]:
             print(f"  ✅ {r['name']}.mp4  ({r.get('size_mb', 0):.1f} MB)")
         else:
             print(f"  ❌ {r['name']}  → {r.get('error', 'unknown')}")
