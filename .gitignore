@@ -1,0 +1,8 @@
+.venv/
+output/
+temp/
+__pycache__/
+*.pyc
+*.mp4
+*.ass
+input/
